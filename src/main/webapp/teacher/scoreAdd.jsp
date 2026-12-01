@@ -14,14 +14,9 @@
     <div class="card" style="max-width:560px;margin:0 auto;">
         <h2>录入成绩</h2>
 
-        <%
-            Object error = request.getAttribute("error");
-            if (error != null) {
-        %>
-        <div class="error-msg"><%= error %></div>
-        <%
-            }
-        %>
+        <c:if test="${not empty error}">
+            <div class="error-msg"><c:out value="${error}"/></div>
+        </c:if>
 
         <form action="${pageContext.request.contextPath}/teacher/score?action=add" method="post">
             <div class="form-group">
