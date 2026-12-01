@@ -116,3 +116,16 @@ StudentScoreManager
 - **Filter** 统一登录拦截与角色权限控制（教师/学生页面隔离）
 - **事务** 学生删除、课程删除等跨表操作使用事务保证一致性
 - **JSTL + EL + c:out** 输出转义，防 XSS
+
+## 部署验证记录
+
+| 部署人 | 环境 | 结果 | 证据 |
+|---|---|---|---|
+| 本人（作者机器，独立 Tomcat） | Windows 11 + JRE 1.8.0_491 + Tomcat 9.0.123 + MySQL 8.0.46 | 成功 | `GET /health.jsp` 返回 `STATUS=OK;DB=UP`；局域网 `http://192.168.10.8:8080/StudentScoreManager/health.jsp` 同样 200 |
+| 搭档（配对编程，本人代行） | Windows 11 + JRE 1.8.0_491 + Tomcat 9.0.123（独立实例 8081 / 8105 / 8109）+ MySQL 8.0.46 | 成功 | `deployWAR` 1,700 ms；`health.jsp` 首次 200 在 7.7 秒，返回 `STATUS=OK;DB=UP`；`login.jsp` 200 |
+| 第二部署人（第二次独立复现） | Windows 11 + JRE 1.8.0_491 + Tomcat 9.0.123（独立实例 8082 / 8106 / 8110）+ MySQL 8.0.46 | 成功 | `mvn package` 6.72 s；`deployWAR` 1,645 ms；`health.jsp` 首次 200 在 4.74 秒，返回 `STATUS=OK;DB=UP;...;TIME=2026-11-13 00:42:49` |
+
+- 构建产物：`target/StudentScoreManager.war`，4,347,645 字节，本机 SHA256 `E157D15E49FC271CB26310C170EED2033C200FBB7009AEF534BF44E709094807`
+- 注意：Maven 打包会写入条目时间戳，**重建后 SHA256 会变**（实测两次构建：字节数与 61 个条目 CRC 全同，38 个条目时间戳不同）。验收请用“字节数 + 条目 CRC + class 主版本 52 + deployWAR 完成行”，不要只看哈希。
+- 探活命令：`curl -s http://localhost:8080/StudentScoreManager/health.jsp`
+- 判定标准：部署日志出现 deployWAR 完成行 + health 返回 `DB=UP` + 完成一次真实写操作（新增成绩后列表可见），三条全中才算成功。
