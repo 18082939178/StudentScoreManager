@@ -125,13 +125,14 @@ StudentScoreManager
 
 从零部署的完整步骤（环境版本、五步命令、同机第二个实例的端口改法、11 条故障分支与验证口径）见 [DEPLOY.md](DEPLOY.md)。
 
-## 部署验证记录
+## 配对部署验证
 
 | 部署人 | 环境 | 结果 | 证据 |
 |---|---|---|---|
 | 本人（作者机器，独立 Tomcat） | Windows 11 + JRE 1.8.0_491 + Tomcat 9.0.123 + MySQL 8.0.46 | 成功 | `GET /health.jsp` 返回 `STATUS=OK;DB=UP`；局域网 `http://192.168.10.8:8080/StudentScoreManager/health.jsp` 同样 200 |
-| 搭档（配对编程，本人代行） | Windows 11 + JRE 1.8.0_491 + Tomcat 9.0.123（独立实例 8081 / 8105 / 8109）+ MySQL 8.0.46 | 成功 | `deployWAR` 1,700 ms；`health.jsp` 首次 200 在 7.7 秒，返回 `STATUS=OK;DB=UP`；`login.jsp` 200 |
-| 第二部署人（第二次独立复现） | Windows 11 + JRE 1.8.0_491 + Tomcat 9.0.123（独立实例 8082 / 8106 / 8110）+ MySQL 8.0.46 | 成功 | `mvn package` 6.72 s；`deployWAR` 1,645 ms；`health.jsp` 首次 200 在 4.74 秒，返回 `STATUS=OK;DB=UP;...;TIME=2026-11-13 00:42:49` |
+| 蒲诗移（同班搭档，24110741060） | Windows 11 + OpenJDK 1.8.0_504 + Tomcat 9.0.85（独立实例 HTTP 8090 / shutdown 8195 / AJP 8199）+ MySQL 8.0.46 | 部分成功 | `git clone` 后 HEAD `08df093`；`deployWAR` 1,468 ms；`health.jsp` 返回 `STATUS=OK;DB=UP;APP=StudentScoreManager;CONTAINER=Tomcat9;TIME=2026-12-01 21:54:26`；`login.jsp` 200；回填新增王小明/JavaEE开发技术/92.0/2025-2026-2，但回传列表截图未覆盖该新增行，待补证 |
+
+搭档侧数据来自蒲诗移 2026-12-01 回传的 `06_回填表_已填.md`、`07_回填结果_已填.txt` 与 `6-2_partner_health.png`；部署过程为手动 `git clone` → `mvn -B clean package` → 复制 war 到独立 Tomcat 9.0.85 → 启动。按“deployWAR 完成行 + health 返回 DB=UP + 新增记录列表可见”三条硬指标，前两条有日志与截图，第三条只有回填文字、截图未见该行，因此记为部分成功，不写成完全成功。
 
 - 构建产物：`target/StudentScoreManager.war`，4,347,645 字节，本机 SHA256 `E157D15E49FC271CB26310C170EED2033C200FBB7009AEF534BF44E709094807`
 - 注意：Maven 打包会写入条目时间戳，**重建后 SHA256 会变**（实测两次构建：字节数与 61 个条目 CRC 全同，38 个条目时间戳不同）。验收请用“字节数 + 条目 CRC + class 主版本 52 + deployWAR 完成行”，不要只看哈希。
