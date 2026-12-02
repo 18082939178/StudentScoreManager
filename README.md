@@ -134,7 +134,7 @@ StudentScoreManager
 
 搭档侧数据来自蒲诗移 2026-12-01 回传的 `06_回填表_已填.md`、`07_回填结果_已填.txt` 与 `6-2_partner_health.png`；部署过程为手动 `git clone` → `mvn -B clean package` → 复制 war 到独立 Tomcat 9.0.85 → 启动。按“deployWAR 完成行 + health 返回 DB=UP + 新增记录列表可见”三条硬指标，前两条有日志与截图，第三条只有回填文字、截图未见该行，因此记为部分成功，不写成完全成功。
 
-- 构建产物：`target/StudentScoreManager.war`，4,347,645 字节，本机 SHA256 `E157D15E49FC271CB26310C170EED2033C200FBB7009AEF534BF44E709094807`
-- 注意：Maven 打包会写入条目时间戳，**重建后 SHA256 会变**（实测两次构建：字节数与 61 个条目 CRC 全同，38 个条目时间戳不同）。验收请用“字节数 + 条目 CRC + class 主版本 52 + deployWAR 完成行”，不要只看哈希。
+- 构建产物：`target/StudentScoreManager.war`，4,347,752 字节（重建会变）
+- 注意：Maven 打包会写入条目时间戳，**重建后 SHA256 会变**；验收请用“字节数 + class 主版本 52 + deployWAR 完成行”，不要只看哈希。
 - 探活命令：`curl -s http://localhost:8080/StudentScoreManager/health.jsp`
 - 判定标准：部署日志出现 deployWAR 完成行 + health 返回 `DB=UP` + 完成一次真实写操作（新增成绩后列表可见），三条全中才算成功。
